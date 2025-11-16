@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:segcdmx_app/add_evidence_page/view/add_evidence_page.dart';
+import 'package:segcdmx_app/router/app_router.dart';
 
 class ReportIncidentPage extends StatelessWidget {
   const ReportIncidentPage({super.key});
@@ -37,7 +37,9 @@ class ReportIncidentPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       hint: const Text("Seleccionar tipo"),
-                      decoration: const InputDecoration().applyDefaults(theme.inputDecorationTheme),
+                      decoration: const InputDecoration().applyDefaults(
+                        theme.inputDecorationTheme,
+                      ),
                       items:
                           <String>[
                             'Robo',
@@ -99,12 +101,8 @@ class ReportIncidentPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => const AddEvidencePage(),
-                  ),
-                );
+              onPressed: () async {
+                await AppRouter.toAddEvidence<void>(context);
               },
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 50),

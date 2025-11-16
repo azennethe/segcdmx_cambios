@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:segcdmx_app/duty_page/cubit/duty_cubit.dart';
-import 'package:segcdmx_app/report_incident_page/view/report_incident_page.dart';
+import 'package:segcdmx_app/router/app_router.dart';
+import 'package:segcdmx_app/core/widgets/checkout_confirmation_dialog.dart';
 
 class DutyPage extends StatelessWidget {
   const DutyPage({super.key});
@@ -11,6 +12,14 @@ class DutyPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          await AppRouter.toTurnosSchedule<void>(context);
+        },
+        backgroundColor: theme.colorScheme.primary,
+        tooltip: 'Ver Horarios',
+        child: const Icon(Icons.schedule),
+      ),
       body: BlocBuilder<DutyCubit, DutyState>(
         builder: (context, state) {
           if (state is DutyOffDuty) {
@@ -50,12 +59,30 @@ class DutyPage extends StatelessWidget {
                         child: Stack(
                           alignment: Alignment.bottomCenter,
                           children: [
-                            // Image placeholder for the map
-                            Image.network(
-                              'https://via.placeholder.com/400x200?text=Mapa+de+Zona',
+                            // Local placeholder for the map (avoid remote image failures)
+                            Container(
                               height: 200,
                               width: double.infinity,
-                              fit: BoxFit.cover,
+                              color: const Color(0xFF1F2226),
+                              alignment: Alignment.center,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.map_outlined,
+                                    color: Colors.grey[500],
+                                    size: 48,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Mapa de Zona',
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: Colors.grey[400],
+                                        ),
+                                  ),
+                                ],
+                              ),
                             ),
                             // Dark semi-transparent container for text
                             Container(
@@ -191,10 +218,26 @@ class DutyPage extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: Image.network(
-                        'https://picsum.photos/600/400?random=1', // Changed to a more reliable placeholder
-                        fit: BoxFit.cover,
-                        width: double.infinity,
+                      child: Container(
+                        color: const Color(0xFF1F2226),
+                        alignment: Alignment.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              color: Colors.grey[400],
+                              size: 40,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Mapa de la zona activa',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.grey[400],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -204,14 +247,8 @@ class DutyPage extends StatelessWidget {
                   child: Column(
                     children: [
                       ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (BuildContext context) =>
-                                  const ReportIncidentPage(),
-                            ),
-                          );
+                        onPressed: () async {
+                          await AppRouter.toReportIncident<void>(context);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red[700], // Red for incident
@@ -232,8 +269,37 @@ class DutyPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed: () {
-                          context.read<DutyCubit>().checkOut();
+                        onPressed: () async {
+                          await AppRouter.toDailyReport<void>(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange[700],
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                        ),
+                        child: const Text(
+                          'REPORTE DIARIO',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final confirmed =
+                              await CheckOutConfirmationDialog.show(context);
+                          if (confirmed == true && context.mounted) {
+                            context.read<DutyCubit>().checkOut();
+                            Navigator.of(
+                              context,
+                            ).popUntil((route) => route.isFirst);
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(

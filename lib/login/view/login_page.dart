@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:segcdmx_app/home/view/home_page.dart'; // Import HomePage
+import 'package:segcdmx_app/router/app_router.dart';
+import 'package:segcdmx_app/core/services/user_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -10,6 +11,22 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool _isPasswordVisible = false;
+  late TextEditingController _usernameController;
+  late TextEditingController _passwordController;
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameController = TextEditingController();
+    _passwordController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +67,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 48),
               // Usuario TextField
               TextField(
+                controller: _usernameController,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   labelText: 'Usuario',
@@ -82,6 +100,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 16),
               // Contraseña TextField
               TextField(
+                controller: _passwordController,
                 obscureText: !_isPasswordVisible,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
@@ -120,13 +139,21 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 24),
               // Login Button
               ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (BuildContext context) => const HomePage(),
-                    ),
-                  );
+                onPressed: () async {
+                  final username = _usernameController.text;
+                  final email = '${username}@guardpro.mx'; // Email mock
+
+                  if (username.isNotEmpty) {
+                    // Guardar usuario y email en UserService
+                    UserService.instance.setUser(username, email);
+                    await AppRouter.toHome<void>(context);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Ingresa un usuario válido'),
+                      ),
+                    );
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue[700], // Bright blue background

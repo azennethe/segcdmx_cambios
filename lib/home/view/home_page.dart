@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:segcdmx_app/duty_page/view/duty_page.dart';
 import 'package:segcdmx_app/equipment_page/view/equipment_page.dart';
-
-import 'package:segcdmx_app/profile_page/view/profile_page.dart';
+import 'package:segcdmx_app/profile_page/view/profile_page_new.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,8 +15,8 @@ class _HomePageState extends State<HomePage> {
 
   static const List<Widget> _widgetOptions = <Widget>[
     DutyPage(),
-        EquipmentPage(),
-    ProfilePage(),
+    EquipmentPage(),
+    ProfilePageNew(),
   ];
 
   void _onItemTapped(int index) {
